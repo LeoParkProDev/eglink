@@ -30,3 +30,4 @@ Temporary Items
 *.njsproj
 *.sln
 *.sw?
+.vercel
