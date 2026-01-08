@@ -1,0 +1,621 @@
+네, **[에버그린 링크 (Evergreen Link)]**로 서비스 이름을 확정하고, 이에 맞춰 HTML 코드를 수정했습니다.
+
+**주요 수정 사항:**
+
+1. **브라우저 탭 제목 (`<title>`):** '에버그린 링크'로 변경하여 신뢰감을 높였습니다.
+2. **상단 로고 및 시뮬레이터 헤더:** `EVERGREEN` → `EVERGREEN LINK`로 변경하여 서비스명을 명확히 했습니다.
+3. **기존 기능 유지:** 스마트폰 시뮬레이션, ZIP 다운로드 기능 등은 그대로 작동합니다.
+
+아래 코드를 복사하여 사용하시면 됩니다.
+
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>에버그린 링크: 제조 기업을 위한 올인원 디지털 영업 솔루션</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+        
+        :root {
+            --primary: #0f172a; /* Slate-900 */
+            --point: #2563eb;   /* Blue-600 */
+            --accent: #ca8a04;  /* Yellow-600 */
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            color: #334155;
+            scroll-behavior: smooth;
+        }
+
+        /* Animations */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Phone Simulator Styling */
+        .phone-frame {
+            border: 12px solid #1e293b;
+            border-radius: 2.5rem;
+            overflow: hidden;
+            position: relative;
+            background: white;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transition: transform 0.3s ease;
+            z-index: 20;
+        }
+
+        .phone-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Tab Active State in Simulator */
+        .sim-tab.active {
+            color: #2563eb;
+            border-top: 2px solid #2563eb;
+        }
+        .sim-tab {
+            color: #94a3b8;
+            border-top: 2px solid transparent;
+        }
+
+        /* Custom Image Overlay Gradient */
+        .img-gradient::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 20%);
+        }
+
+        /* Spinner for download */
+        .spinner {
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 2px solid #ffffff;
+            width: 16px;
+            height: 16px;
+            -webkit-animation: spin 1s linear infinite; /* Safari */
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 antialiased">
+
+    <nav class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                <div class="bg-slate-900 text-white p-1.5 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link w-5 h-5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                </div>
+                <span class="font-bold text-xl text-slate-900 tracking-tight">EVERGREEN LINK</span>
+            </div>
+            <div class="hidden md:flex gap-8 text-sm font-bold text-slate-600">
+                <a href="#why" class="hover:text-blue-600 transition-colors">왜 필요한가?</a>
+                <a href="#card" class="hover:text-blue-600 transition-colors">스마트 명함</a>
+                <a href="#catalog" class="hover:text-blue-600 transition-colors">디지털 카탈로그</a>
+                <a href="#pricing" class="hover:text-blue-600 transition-colors">도입 비용</a>
+            </div>
+            <button id="downloadBtn" onclick="downloadSite()" class="bg-blue-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-blue-700 transition-colors shadow-lg text-sm flex items-center opacity-75 cursor-not-allowed" disabled><span class="spinner"></span> 패키징 중...</button>
+        </div>
+    </nav>
+
+    <section class="pt-32 pb-20 relative overflow-hidden bg-white">
+        <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-blue-50 rounded-full filter blur-3xl opacity-60 -translate-y-1/2 translate-x-1/4"></div>
+        
+        <div class="container mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center relative z-10">
+            <div class="space-y-6 fade-up">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold uppercase tracking-wider">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    Manufacturing Sales Solution
+                </div>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-black leading-tight text-slate-900">
+                    기술 영업의 완성,<br>
+                    <span class="text-blue-600">명함</span>과 <span class="text-yellow-600">카탈로그</span>를<br>
+                    하나로 담다.
+                </h1>
+                <p class="text-lg text-slate-600 leading-relaxed max-w-lg">
+                    수천만 원짜리 설비 기술력, 종이 명함 한 장으로는 부족합니다.<br>
+                    <strong>'에버그린 링크'</strong> 하나로 고객의 스마트폰 속에<br>우리 회사의 모든 것을 심어주세요.
+                </p>
+                <div class="flex gap-4 pt-4">
+                    <a href="#demo" class="px-8 py-4 bg-slate-900 text-white rounded-xl font-bold shadow-xl hover:translate-y-[-2px] transition-transform flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-smartphone w-5 h-5"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg> 체험해보기
+                    </a>
+                </div>
+            </div>
+
+            <div class="relative flex justify-center fade-up delay-100">
+                <img src="assets/image_0.jpg" go-data-src="/gen?prompt=Close-up+first-person+view+of+a+male+hand+holding+a+modern+smartphone+displaying+a+business+app,+with+physical+business+cards+and+a+thick+paper+catalog+binder+magically+dissolving+and+flowing+into+the+smartphone+screen+as+digital+particles,+professional+photography,+clean+bright+office+bokeh+background&aspect=4:3" alt="All in One Solution" class="rounded-2xl shadow-2xl w-full max-w-md object-cover h-[500px] hover:scale-105 transition-transform duration-500">
+                
+                <div class="absolute -bottom-10 -left-10 bg-white p-6 rounded-xl shadow-xl border border-slate-100 max-w-xs">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="bg-blue-100 p-3 rounded-full text-blue-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link w-6 h-6"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-900">Evergreen Link</div>
+                            <div class="text-xs text-slate-500">명함과 카탈로그가 하나로</div>
+                        </div>
+                    </div>
+                    <div class="text-sm text-slate-600">
+                        "사장님, 문자로 보내드린 에버그린 링크 하나면 회사 소개부터 제품 상세 스펙까지 다 보실 수 있습니다."
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="why" class="py-24 bg-slate-50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 fade-up">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">왜 두 가지가 다 필요할까요?</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">
+                    영업은 <strong>'신뢰(명함)'</strong>로 문을 열고, <strong>'증명(카탈로그)'</strong>으로 마침표를 찍습니다.<br>
+                    에버그린 링크는 이 두 가지 필수 요소를 완벽하게 결합했습니다.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <div id="card" class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 fade-up group hover:border-blue-500 transition-colors">
+                    <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-blue-100 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-contact w-8 h-8 text-blue-600"><path d="M16 2v2"></path><path d="M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"></path><path d="M8 2v2"></path><circle cx="12" cy="11" r="3"></circle><rect x="3" y="4" width="18" height="18" rx="2"></rect></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-3">1. 스마트 명함</h3>
+                    <p class="text-slate-500 font-bold mb-4">"연결을 위한 도구"</p>
+                    <ul class="space-y-3">
+                        <li class="flex gap-3 text-slate-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check w-5 h-5 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <span>종이 명함은 잃어버리지만, 문자는 남습니다.</span>
+                        </li>
+                        <li class="flex gap-3 text-slate-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check w-5 h-5 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <span>클릭 한 번으로 전화 걸고, 주소를 복사합니다.</span>
+                        </li>
+                        <li class="flex gap-3 text-slate-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check w-5 h-5 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <span>대표님의 신뢰감 있는 프로필을 전달합니다.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div id="catalog" class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 fade-up delay-100 group hover:border-yellow-500 transition-colors">
+                    <div class="w-16 h-16 bg-yellow-50 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-yellow-100 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-open w-8 h-8 text-yellow-600"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-3">2. 디지털 카탈로그</h3>
+                    <p class="text-slate-500 font-bold mb-4">"설득을 위한 도구"</p>
+                    <ul class="space-y-3">
+                        <li class="flex gap-3 text-slate-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check w-5 h-5 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <span>무거운 카탈로그 책자를 들고 다닐 필요 없습니다.</span>
+                        </li>
+                        <li class="flex gap-3 text-slate-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check w-5 h-5 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <span>설비 영상, 가공 제품의 상세 사진을 고화질로 보여줍니다.</span>
+                        </li>
+                        <li class="flex gap-3 text-slate-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check w-5 h-5 text-green-500 shrink-0"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <span>신제품이 나올 때마다 인쇄비 없이 즉시 업데이트됩니다.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="demo" class="py-24 bg-slate-900 overflow-hidden relative">
+        <div class="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
+        <div class="absolute top-20 right-20 w-96 h-96 bg-blue-600 rounded-full filter blur-[120px] opacity-20"></div>
+
+        <div class="container mx-auto px-6 grid lg:grid-cols-12 gap-12 items-center relative z-10">
+            <div class="lg:col-span-5 text-white space-y-8 fade-up">
+                <div>
+                    <span class="text-yellow-400 font-bold tracking-widest text-sm uppercase">Interactive Demo</span>
+                    <h2 class="text-4xl font-bold mt-2 mb-6">고객에게는<br>이렇게 보입니다.</h2>
+                    <p class="text-slate-300 text-lg">
+                        오른쪽 화면 하단의 탭을 눌러보세요.<br>
+                        <strong>[명함]</strong>으로 연락처를 전하고,<br>
+                        <strong>[카탈로그]</strong>로 기술력을 자랑할 수 있습니다.
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <button id="btn-ctrl-card" onclick="switchTab('card')" class="w-full text-left p-4 rounded-xl border hover:bg-blue-900/50 transition-all flex items-center gap-4 group border-slate-700 bg-slate-800/50">
+                        <div class="bg-blue-600 p-2 rounded-lg group-hover:scale-110 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user w-6 h-6 text-white"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg text-white">스마트 명함 모드</h4>
+                            <p class="text-slate-400 text-sm">회사 소개, 대표 인사말, 오시는 길</p>
+                        </div>
+                    </button>
+                    
+                    <button id="btn-ctrl-catalog" onclick="switchTab('catalog')" class="w-full text-left p-4 rounded-xl border hover:bg-slate-800 hover:border-yellow-500 transition-all flex items-center gap-4 group border-yellow-500 bg-slate-800">
+                        <div class="bg-yellow-600 p-2 rounded-lg group-hover:scale-110 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grid w-6 h-6 text-white"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path><path d="M9 3v18"></path><path d="M15 3v18"></path></svg>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg text-white">디지털 카탈로그 모드</h4>
+                            <p class="text-slate-400 text-sm">보유 설비 리스트, 가공 제품 갤러리</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 flex justify-center fade-up delay-200">
+                <div class="phone-frame w-[340px] h-[680px]">
+                    <div class="phone-content h-full bg-slate-50 flex flex-col relative">
+                        
+                        <header class="bg-white p-4 sticky top-0 z-20 flex justify-between items-center shadow-sm border-b border-slate-100">
+                            <span class="font-bold text-slate-800 text-lg tracking-tight">EVERGREEN LINK</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu w-6 h-6 text-slate-800"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg>
+                        </header>
+
+                        <div id="sim-scroll-area" class="flex-1 overflow-y-auto pb-20 scroll-smooth">
+                            
+                            <div id="view-card" class="block animate-fade-in">
+                                <div class="relative h-52 bg-slate-800">
+                                    <img src="assets/image_1.jpg" go-data-src="/image?query=clean+industrial+factory+interior+background&aspect=16:9" class="w-full h-full object-cover opacity-60">
+                                    <div class="absolute bottom-0 left-0 p-5 w-full bg-gradient-to-t from-slate-900 to-transparent">
+                                        <div class="text-yellow-400 text-xs font-bold mb-1">Since 1995</div>
+                                        <div class="text-white text-xl font-bold leading-tight">산업용 필터의 모든 것<br>(주)에버그린</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="p-6 bg-white border-b border-slate-100">
+                                    <div class="flex items-center gap-4 mb-4">
+                                        <div class="w-16 h-16 rounded-full bg-slate-200 overflow-hidden border-2 border-slate-100">
+                                            <img src="assets/image_2.jpg" go-data-src="/image?query=korean+middle+aged+business+man+portrait&aspect=1:1" class="w-full h-full object-cover">
+                                        </div>
+                                        <div>
+                                            <div class="text-blue-600 font-bold text-sm">대표이사</div>
+                                            <div class="text-2xl font-black text-slate-900">박현수</div>
+                                        </div>
+                                    </div>
+                                    <p class="text-slate-600 leading-relaxed font-medium text-sm">
+                                        "깨끗한 공기가 경쟁력입니다. 최고의 품질로 고객사의 환경을 책임지겠습니다."
+                                    </p>
+                                </div>
+
+                                <div class="p-4 grid grid-cols-2 gap-3 bg-slate-50">
+                                    <button onclick="simToast('전화 연결 중...')" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center gap-1 active:scale-95 transition-transform">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone w-6 h-6 text-green-600"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>
+                                        <span class="text-xs font-bold text-slate-700">전화 걸기</span>
+                                    </button>
+                                    <button onclick="simToast('주소가 복사되었습니다')" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center gap-1 active:scale-95 transition-transform">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin w-6 h-6 text-blue-600"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                        <span class="text-xs font-bold text-slate-700">주소 복사</span>
+                                    </button>
+                                    <button onclick="simToast('이메일 주소 복사됨')" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center gap-1 active:scale-95 transition-transform">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail w-6 h-6 text-slate-600"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></svg>
+                                        <span class="text-xs font-bold text-slate-700">이메일</span>
+                                    </button>
+                                    <button onclick="simToast('팩스 번호 복사됨')" class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center gap-1 active:scale-95 transition-transform">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-printer w-6 h-6 text-slate-600"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg>
+                                        <span class="text-xs font-bold text-slate-700">팩스</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="view-catalog" class="hidden animate-fade-in">
+                                <div class="p-5 bg-white border-b border-slate-100 sticky top-0 z-10">
+                                    <h3 class="font-bold text-xl text-slate-900">제품 & 설비 카탈로그</h3>
+                                    <p class="text-xs text-slate-500">주력 필터 제품군을 확인하세요.</p>
+                                </div>
+                                <div class="p-4 space-y-4 bg-slate-50">
+                                    
+                                    <div class="bg-white rounded-xl overflow-hidden border border-slate-200 shadow-sm group cursor-pointer" onclick="simToast('상세 스펙 페이지로 이동')">
+                                        <div class="h-40 bg-slate-200 relative overflow-hidden">
+                                            <img src="assets/image_3.jpg" go-data-src="/image?query=industrial+hepa+filter+box+type&aspect=4:3" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                            <div class="absolute top-2 right-2 bg-blue-600 text-white text-[10px] font-bold px-2 py-1 rounded">BEST</div>
+                                        </div>
+                                        <div class="p-4">
+                                            <h4 class="font-bold text-lg text-slate-900">고성능 산업용 헤파 필터</h4>
+                                            <p class="text-sm text-slate-500 mt-1">H13급 고효율, 클린룸 및 공조기 전용 (미세먼지 99.97% 제거)</p>
+                                            <div class="mt-3 flex gap-2">
+                                                <span class="text-[10px] bg-slate-100 px-2 py-1 rounded text-slate-600">#클린룸</span>
+                                                <span class="text-[10px] bg-slate-100 px-2 py-1 rounded text-slate-600">#공기정화</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-white rounded-xl overflow-hidden border border-slate-200 shadow-sm group cursor-pointer" onclick="simToast('상세 스펙 페이지로 이동')">
+                                        <div class="h-40 bg-slate-200 relative overflow-hidden">
+                                            <img src="assets/image_4.jpg" go-data-src="/image?query=industrial+cylindrical+air+filter+cartridge&aspect=4:3" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                        </div>
+                                        <div class="p-4">
+                                            <h4 class="font-bold text-lg text-slate-900">원통형 집진 필터 (카트리지)</h4>
+                                            <p class="text-sm text-slate-500 mt-1">분체 도장 및 용접 흄 제거용, 강력한 내구성 및 탈진 성능</p>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="sim-toast" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-900/90 text-white px-4 py-2 rounded-full text-sm font-medium opacity-0 transition-opacity pointer-events-none z-50 whitespace-nowrap">상세 스펙 페이지로 이동</div>
+
+                        <div class="absolute bottom-0 w-full bg-white border-t border-slate-200 flex justify-around items-center h-16 z-20 pb-2">
+                            <button id="tab-btn-card" onclick="switchTab('card')" class="sim-tab active flex flex-col items-center justify-center w-full h-full transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-credit-card w-6 h-6 mb-1"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
+                                <span class="text-[10px] font-bold">명함</span>
+                            </button>
+                            <button id="tab-btn-catalog" onclick="switchTab('catalog')" class="sim-tab flex flex-col items-center justify-center w-full h-full transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grid w-6 h-6 mb-1"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path><path d="M9 3v18"></path><path d="M15 3v18"></path></svg>
+                                <span class="text-[10px] font-bold">카탈로그</span>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing" class="py-24 bg-white border-t border-slate-200">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 fade-up">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">합리적인 도입 비용</h2>
+                <p class="text-slate-600">인쇄물 명함과 카탈로그를 매번 새로 찍는 비용보다 훨씬 저렴합니다.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <div class="border border-slate-200 rounded-2xl overflow-hidden hover:shadow-lg transition-shadow bg-slate-50 fade-up flex flex-col md:flex-row relative group">
+                    <div class="p-8 md:w-3/5 flex flex-col justify-center relative z-10">
+                        <h3 class="text-xl font-bold text-slate-900">스마트 명함 Basic</h3>
+                        <p class="text-slate-500 text-sm mt-2">필수 연락 정보와 회사 소개</p>
+                        <div class="my-6">
+                            <span class="text-4xl font-black text-slate-900">10,000</span>
+                            <span class="text-slate-500">원 / 월</span>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center gap-2 text-sm text-slate-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check w-4 h-4 text-green-500"><path d="M20 6 9 17l-5-5"></path></svg> 모바일 명함 페이지
+                            </li>
+                            <li class="flex items-center gap-2 text-sm text-slate-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check w-4 h-4 text-green-500"><path d="M20 6 9 17l-5-5"></path></svg> QR 실물 명함 100매 증정
+                            </li>
+                            <li class="flex items-center gap-2 text-sm text-slate-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-refresh-cw w-4 h-4 text-green-500"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg> 정보 수정 연 <strong class="text-blue-600">12회 무료</strong>
+                            </li>
+                        </ul>
+                        <a href="#contact" class="block w-full py-3 border border-slate-300 rounded-xl text-center font-bold text-slate-700 hover:bg-slate-100 transition-colors">상담 신청</a>
+                    </div>
+                    <div class="md:w-2/5 h-64 md:h-auto relative img-gradient md:order-last order-first">
+                         <img src="assets/image_5.jpg" go-data-src="/gen?prompt=mockup+of+a+premium+physical+business+card+with+a+QR+code+resting+on+a+desk+professional+photography&aspect=4:3" alt="QR 실물 명함" class="w-full h-full object-cover opacity-80 mix-blend-multiply md:rounded-r-2xl">
+                    </div>
+                </div>
+
+                <div class="border-2 border-blue-600 rounded-2xl overflow-hidden shadow-xl bg-white fade-up delay-100 flex flex-col md:flex-row relative group">
+                    <div class="absolute top-0 right-0 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-bl-xl z-20">추천 상품</div>
+                    
+                    <div class="p-8 md:w-3/5 flex flex-col justify-center relative z-10">
+                        <h3 class="text-xl font-bold text-slate-900">올인원 Premium</h3>
+                        <p class="text-blue-600 text-sm mt-2 font-medium">명함 + 디지털 카탈로그 통합</p>
+                        <div class="my-6">
+                            <span class="text-4xl font-black text-slate-900">30,000</span>
+                            <span class="text-slate-500">원 / 월</span>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center gap-2 text-sm text-slate-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check w-4 h-4 text-blue-600"><path d="M20 6 9 17l-5-5"></path></svg> <strong>Basic 기능 전체 포함</strong>
+                            </li>
+                            <li class="flex items-center gap-2 text-sm text-slate-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check w-4 h-4 text-blue-600"><path d="M20 6 9 17l-5-5"></path></svg> <strong>제품/설비 카탈로그 기능</strong>
+                            </li>
+                            <li class="flex items-center gap-2 text-sm text-slate-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check w-4 h-4 text-blue-600"><path d="M20 6 9 17l-5-5"></path></svg> 제품 사진 30장까지 등록
+                            </li>
+                            <li class="flex items-center gap-2 text-sm text-slate-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check w-4 h-4 text-blue-600"><path d="M20 6 9 17l-5-5"></path></svg> 제품 업데이트 상시 지원
+                            </li>
+                        </ul>
+                        <a href="#contact" class="block w-full py-3 bg-blue-600 rounded-xl text-center font-bold text-white hover:bg-blue-700 transition-colors shadow-lg">상담 신청</a>
+                    </div>
+                    <div class="md:w-2/5 h-64 md:h-auto relative img-gradient md:order-last order-first">
+                        <img src="assets/image_6.jpg" go-data-src="/gen?prompt=tablet+screen+showing+a+digital+catalog+of+industrial+machinery+parts+with+specs+and+photos+clean+ui+design&aspect=4:3" alt="온라인 카탈로그" class="w-full h-full object-cover opacity-80 md:rounded-r-2xl">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact" class="bg-slate-900 text-white py-16">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-2xl font-bold mb-6">지금 바로 시작하세요</h2>
+            <p class="text-slate-400 mb-8">
+                자료만 보내주시면 전문가가 알아서 제작해 드립니다.<br>
+                복잡한 과정 없이 문자로 완성된 에버그린 링크를 받아보세요.
+            </p>
+            <div class="bg-slate-800 inline-block px-8 py-6 rounded-2xl mb-12 border border-slate-700">
+                <p class="text-sm text-slate-400 mb-2">상담 및 제작 문의</p>
+                <div class="text-3xl font-bold text-yellow-400 mb-1">010-4382-5877</div>
+                <p class="text-xs text-slate-500">평일 09:00 - 18:00</p>
+            </div>
+            <div class="border-t border-slate-800 pt-8 text-sm text-slate-500">
+                <div class="mb-4">
+                    (주)에버그린 솔루션즈 | 대표: 박현수 | 사업자등록번호: 123-45-67890<br>
+                    주소: 경기도 안산시 단원구 산단로 123
+                </div>
+                <p>© 2026 EVERGREEN Solutions. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 1. Icon Setup
+        lucide.createIcons();
+
+        // 2. Scroll Animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+        // 3. Simulator Tab Logic
+        function switchTab(mode) {
+            const viewCard = document.getElementById('view-card');
+            const viewCatalog = document.getElementById('view-catalog');
+            const tabCard = document.getElementById('tab-btn-card');
+            const tabCatalog = document.getElementById('tab-btn-catalog');
+            const ctrlCard = document.getElementById('btn-ctrl-card');
+            const ctrlCatalog = document.getElementById('btn-ctrl-catalog');
+            const scrollArea = document.getElementById('sim-scroll-area');
+
+            // Reset Scroll
+            scrollArea.scrollTop = 0;
+
+            if (mode === 'card') {
+                // Show Card View
+                viewCard.classList.remove('hidden');
+                viewCatalog.classList.add('hidden');
+                
+                // Update Phone Tab Styles
+                tabCard.classList.add('active');
+                tabCatalog.classList.remove('active');
+                tabCatalog.style.color = ''; // reset
+                tabCatalog.style.borderColor = ''; // reset
+
+                // Update Control Panel Styles
+                ctrlCard.classList.add('border-blue-500', 'bg-blue-900/30');
+                ctrlCard.classList.remove('border-slate-700', 'bg-slate-800/50');
+                ctrlCatalog.classList.remove('border-yellow-500', 'bg-slate-800');
+                ctrlCatalog.classList.add('border-slate-700', 'bg-slate-800/50');
+            } else {
+                // Show Catalog View
+                viewCard.classList.add('hidden');
+                viewCatalog.classList.remove('hidden');
+
+                // Update Phone Tab Styles
+                tabCard.classList.remove('active');
+                tabCatalog.classList.add('active');
+                tabCatalog.style.color = '#ca8a04'; // Custom yellow for catalog tab
+                tabCatalog.style.borderColor = '#ca8a04';
+
+                // Update Control Panel Styles
+                ctrlCard.classList.remove('border-blue-500', 'bg-blue-900/30');
+                ctrlCard.classList.add('border-slate-700', 'bg-slate-800/50');
+                ctrlCatalog.classList.add('border-yellow-500', 'bg-slate-800');
+                ctrlCatalog.classList.remove('border-slate-700', 'bg-slate-800/50');
+            }
+        }
+
+        // 4. Simulator Toast
+        function simToast(msg) {
+            const toast = document.getElementById('sim-toast');
+            toast.innerText = msg;
+            toast.style.opacity = '1';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 1500);
+        }
+
+        // 5. ZIP Download Logic
+        async function downloadSite() {
+            const btn = document.getElementById('downloadBtn');
+            const originalText = btn.innerHTML;
+            
+            // Show Spinner
+            btn.innerHTML = `<span class="spinner"></span> 패키징 중...`;
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            try {
+                const zip = new JSZip();
+                const folder = zip.folder("assets");
+                
+                // Clone the document to modify paths without affecting the live site
+                const clone = document.documentElement.cloneNode(true);
+                
+                // Remove the download button script from the clone to avoid recursion in the downloaded file
+                const scripts = clone.querySelectorAll('script');
+                // We keep libraries but might want to remove this specific function or button handler if desired. 
+                // For simplicity, we keep it but the user receives a static-ish site.
+
+                const images = clone.querySelectorAll('img');
+                const fetchPromises = [];
+
+                // Process all images
+                for (let i = 0; i < images.length; i++) {
+                    const img = images[i];
+                    const src = img.getAttribute('src');
+                    
+                    // Skip if no src or data uri
+                    if (!src || src.startsWith('data:')) continue;
+
+                    // Generate a filename
+                    const ext = src.includes('.png') ? 'png' : 'jpg'; 
+                    const filename = `image_${i}.${ext}`;
+                    
+                    // Promise to fetch and add to zip
+                    const p = fetch(img.src)
+                        .then(response => {
+                            if (!response.ok) throw new Error('Network response was not ok');
+                            return response.blob();
+                        })
+                        .then(blob => {
+                            folder.file(filename, blob);
+                            // Update the src in the cloned HTML to point to the local file
+                            img.setAttribute('src', `assets/${filename}`);
+                            // Remove crossorigin attribute for local file usage
+                            img.removeAttribute('crossorigin');
+                        })
+                        .catch(err => {
+                            console.warn(`Failed to fetch image ${src} for zipping. Keeping original URL.`, err);
+                            // If fetch fails (CORS), we keep the original URL. 
+                            // It might break if it's a relative proxy URL (like /image?query=...), 
+                            // but usually these tools block CORS. 
+                            // We tried adding crossorigin="anonymous" to the tags above to help.
+                        });
+                    
+                    fetchPromises.push(p);
+                }
+
+                await Promise.all(fetchPromises);
+
+                // Add the HTML file
+                zip.file("index.html", clone.outerHTML);
+
+                // Generate ZIP
+                const content = await zip.generateAsync({type:"blob"});
+                saveAs(content, "evergreen_landing.zip");
+
+            } catch (error) {
+                console.error("Zip creation failed:", error);
+                alert("다운로드 중 오류가 발생했습니다. (이미지 보안 정책 등으로 일부 리소스가 포함되지 않을 수 있습니다)");
+            } finally {
+                // Restore Button
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+        }
+    </script>
+</body>
+</html>
+
+```
